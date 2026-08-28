@@ -149,7 +149,7 @@ const router = express.Router();
 
 router.get('/analytics', (req, res) => {
   const { timeframe = '30d', category = 'all' } = req.query;
-  const data = generateAnalytics(timeframe as string, category as string);
+  const data = generateAnalytics(String(timeframe), String(category));
   res.json({
     success: true,
     timeframe,
@@ -158,6 +158,19 @@ router.get('/analytics', (req, res) => {
   });
 });
 
+router.get('/', (req, res) => {
+  const { timeframe = '30d', category = 'all' } = req.query;
+  const data = generateAnalytics(String(timeframe), String(category));
+  res.json({
+    success: true,
+    timeframe,
+    category,
+    data,
+  });
+});
+
+app.use('/api/analytics', router);
+app.use('/analytics', router);
 app.use('/api', router);
 app.use('/', router);
 
@@ -165,7 +178,7 @@ app.use('/', router);
 const distPath = path.join(__dirname, '..', 'dist');
 if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
-  app.get('*', (req, res) => {
+  app.use((req, res) => {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
